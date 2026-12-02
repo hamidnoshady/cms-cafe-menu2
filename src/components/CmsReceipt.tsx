@@ -382,7 +382,7 @@ export function CmsReceiptView({
           <div className="standalone-receipt-actions">
             <Button className="primary-action w-full" size="lg" onClick={onBackToMenu}>
               {isFa ? 'بازگشت به منو' : 'Back to menu'}
-              <ArrowLeft />
+              <ArrowLeft className="dir-arrow" />
             </Button>
           </div>
         </div>
@@ -396,7 +396,7 @@ export function CmsReceiptView({
       <div className="drawer-footer">
         <Button className="primary-action w-full" size="lg" onClick={onBackToMenu}>
           {isFa ? 'بازگشت به منو' : 'Back to menu'}
-          <ArrowLeft />
+          <ArrowLeft className="dir-arrow" />
         </Button>
       </div>
     </>

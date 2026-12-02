@@ -162,7 +162,7 @@ button:active:not(:disabled):not([data-slot='button']):not(.table-price):not(.ta
   position: fixed;
   z-index: 100;
   top: -100px;
-  right: 15px;
+  inset-inline-start: 15px;
   background: var(--coffee);
   color: white;
   padding: 8px 16px;
@@ -188,6 +188,7 @@ button:active:not(:disabled):not([data-slot='button']):not(.table-price):not(.ta
 }
 .brand-link {
   justify-self: start;
+  min-width: 0;
 }
 .brand {
   display: inline-flex;
@@ -251,19 +252,27 @@ button:active:not(:disabled):not([data-slot='button']):not(.table-price):not(.ta
   background: #a26e46;
   border-radius: 3px;
 }
-.order-button {
+.header-actions {
   justify-self: end;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+.order-button {
   min-height: 40px;
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 6px 14px 6px 10px;
+  padding-block: 6px;
+  padding-inline: 14px 10px;
   background: var(--coffee);
   color: #fffaf1;
   border: 1px solid var(--coffee);
   border-radius: 8px;
   font-size: 12.5px;
   font-weight: 600;
+  white-space: nowrap;
 }
 .order-count {
   min-width: 22px;
@@ -298,6 +307,9 @@ button:active:not(:disabled):not([data-slot='button']):not(.table-price):not(.ta
   border-radius: 22px;
   background: linear-gradient(103deg, #dfc9aa 0%, #e9ddc6 42%, #f1e7d6 86%, #eee3d0 100%);
 }
+html[dir='ltr'] .hero {
+  background: linear-gradient(257deg, #dfc9aa 0%, #e9ddc6 42%, #f1e7d6 86%, #eee3d0 100%);
+}
 .hero:after {
   content: '';
   position: absolute;
@@ -319,8 +331,14 @@ button:active:not(:disabled):not([data-slot='button']):not(.table-price):not(.ta
   z-index: -1;
   mask-image: linear-gradient(90deg, #000 0%, #000 55%, transparent 98%);
 }
+html[dir='ltr'] .hero-image {
+  left: auto;
+  right: 0;
+  scale: -1 1;
+}
 .hero-copy {
   position: relative;
+  z-index: 1;
   will-change: transform;
   padding-inline: clamp(30px, 3.6vw, 62px);
   padding-block: 20px;
@@ -350,6 +368,13 @@ button:active:not(:disabled):not([data-slot='button']):not(.table-price):not(.ta
   letter-spacing: -2.8px;
   color: #412a1e;
   margin: 1px 0 0;
+  text-wrap: balance;
+}
+html[dir='ltr'] .hero h1 {
+  font-size: clamp(36px, 4vw, 64px);
+  line-height: 1.15;
+  letter-spacing: -1.4px;
+  margin: 6px 0 8px;
 }
 .hero-copy > p {
   font-size: clamp(13px, 1.15vw, 18px);
@@ -380,6 +405,11 @@ button:active:not(:disabled):not([data-slot='button']):not(.table-price):not(.ta
   opacity: 0.72;
   transform: translate(-50%, -34%) rotate(-15deg);
 }
+html[dir='ltr'] .cafe-seal {
+  left: auto;
+  right: 44%;
+  transform: translate(50%, -34%) rotate(15deg);
+}
 .hero-plate {
   background: rgba(247, 239, 219, 0.86);
   padding: 3px 6px;
@@ -393,6 +423,10 @@ button:active:not(:disabled):not([data-slot='button']):not(.table-price):not(.ta
   color: #4f3c2a;
   font: 600 8px/1.3 var(--mono);
   letter-spacing: 1.3px;
+}
+html[dir='ltr'] .hero-plate {
+  left: auto;
+  right: 20px;
 }
 .hero-plate i {
   width: 5px;
@@ -536,8 +570,11 @@ button:active:not(:disabled):not([data-slot='button']):not(.table-price):not(.ta
   flex: 1;
   min-width: 6px;
   height: 1px;
-  background: linear-gradient(90deg, var(--line), transparent);
+  background: linear-gradient(270deg, var(--line), transparent);
   margin-inline: 6px;
+}
+html[dir='ltr'] .heading-rule {
+  background: linear-gradient(90deg, var(--line), transparent);
 }
 .heading-english {
   font-size: 10px;
@@ -628,6 +665,24 @@ button:active:not(:disabled):not([data-slot='button']):not(.table-price):not(.ta
 .action-col {
   width: 10.2%;
 }
+.price-table[data-cols='1'] .name-col {
+  width: 56%;
+}
+.price-table[data-cols='1'] .price-col {
+  width: 32%;
+}
+.price-table[data-cols='1'] .action-col {
+  width: 12%;
+}
+.price-table[data-cols='2'] .name-col {
+  width: 50%;
+}
+.price-table[data-cols='2'] .price-col {
+  width: 20%;
+}
+.price-table[data-cols='2'] .action-col {
+  width: 10%;
+}
 .price-table thead th {
   padding: 20px 0 15px;
   font-weight: 500;
@@ -644,6 +699,9 @@ button:active:not(:disabled):not([data-slot='button']):not(.table-price):not(.ta
   font: 500 9px/1.5 var(--mono);
   letter-spacing: 1.7px;
   margin-bottom: 3px;
+}
+html[dir='ltr'] .table-kicker {
+  text-align: left;
 }
 .table-title {
   display: flex;
@@ -716,6 +774,8 @@ button:active:not(:disabled):not([data-slot='button']):not(.table-price):not(.ta
   font-weight: 540;
   min-height: 44px;
   width: 100%;
+  padding-inline: 4px;
+  white-space: nowrap;
   border-radius: 7px;
 }
 .table-price:hover {
@@ -816,6 +876,7 @@ button:active:not(:disabled):not([data-slot='button']):not(.table-price):not(.ta
 .signature-copy {
   display: flex;
   flex-direction: column;
+  align-items: flex-start;
   min-width: 0;
   gap: 2px;
   padding-block: 4px;
@@ -862,7 +923,7 @@ button:active:not(:disabled):not([data-slot='button']):not(.table-price):not(.ta
   align-items: flex-end;
   justify-content: space-between;
   gap: 12px;
-  padding-left: 2px;
+  padding-inline-end: 2px;
   border-inline-start: 1px dashed #ddd0bc;
   padding-inline-start: clamp(14px, 1.6vw, 24px);
 }
@@ -1137,9 +1198,12 @@ button:active:not(:disabled):not([data-slot='button']):not(.table-price):not(.ta
   letter-spacing: 1.4px;
   text-transform: uppercase;
 }
+html[dir='ltr'] .english-sub {
+  text-align: left;
+}
 .detail-price {
   margin-top: 22px;
-  text-align: left;
+  text-align: end;
   display: flex;
   flex-direction: column;
   align-items: flex-end;
@@ -1196,16 +1260,18 @@ button:active:not(:disabled):not([data-slot='button']):not(.table-price):not(.ta
 }
 .size-options {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
 }
 .size-options label {
   position: relative;
-  flex: 1;
+  flex: 1 1 76px;
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 7px;
   min-height: 42px;
+  padding-inline: 8px;
   font-size: 12px;
   border: 1px solid var(--line);
   border-radius: 7px;
@@ -1453,7 +1519,8 @@ button:active:not(:disabled):not([data-slot='button']):not(.table-price):not(.ta
 .receipt-meta {
   display: flex;
   justify-content: space-between;
-  gap: 8px;
+  flex-wrap: wrap;
+  gap: 4px 8px;
   font-size: 10px;
   line-height: 2.1;
   color: #8c7760;
@@ -1471,11 +1538,15 @@ button:active:not(:disabled):not([data-slot='button']):not(.table-price):not(.ta
 .receipt-paper li {
   display: flex;
   justify-content: space-between;
-  align-items: center;
-  gap: 8px;
+  align-items: flex-start;
+  gap: 10px;
   padding: 6px 0;
   font-size: 13px;
   font-weight: 600;
+}
+.receipt-paper li > span:first-child {
+  min-width: 0;
+  flex: 1;
 }
 .receipt-paper li small {
   display: block;
@@ -1559,6 +1630,22 @@ button:active:not(:disabled):not([data-slot='button']):not(.table-price):not(.ta
     transform: translateX(-102%);
   }
 }
+@keyframes slide-in-ltr {
+  from {
+    transform: translateX(102%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+@keyframes slide-out-ltr {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(102%);
+  }
+}
 @keyframes fade-in {
   from {
     opacity: 0;
@@ -1609,12 +1696,19 @@ button:active:not(:disabled):not([data-slot='button']):not(.table-price):not(.ta
   .hero h1 {
     font-size: 54px;
   }
+  html[dir='ltr'] .hero h1 {
+    font-size: 44px;
+  }
   .hero-image {
     height: 105%;
   }
   .cafe-seal {
     width: 67px;
     left: 45%;
+  }
+  html[dir='ltr'] .cafe-seal {
+    left: auto;
+    right: 45%;
   }
   .heading-english {
     font-size: 8px;
@@ -1650,12 +1744,19 @@ button:active:not(:disabled):not([data-slot='button']):not(.table-price):not(.ta
   .hero h1 {
     font-size: 47px;
   }
+  html[dir='ltr'] .hero h1 {
+    font-size: 38px;
+  }
   .hero-note {
     margin-top: 15px;
   }
   .cafe-seal {
     left: 45%;
     width: 58px;
+  }
+  html[dir='ltr'] .cafe-seal {
+    left: auto;
+    right: 45%;
   }
   .hero-kicker {
     font-size: 8px;
@@ -1739,17 +1840,20 @@ button:active:not(:disabled):not([data-slot='button']):not(.table-price):not(.ta
   .header-inner {
     display: flex;
     justify-content: space-between;
-    gap: 12px;
+    align-items: center;
+    gap: 10px;
   }
   .brand {
     gap: 7px;
   }
-  .brand-icon {
+  .brand-icon,
+  .brand-logo-img {
     width: 36px;
     height: 36px;
   }
   .brand-type b {
-    font-size: 22px;
+    font-size: 21px;
+    letter-spacing: -0.9px;
   }
   .brand-type > span {
     font-size: 6.8px;
@@ -1758,11 +1862,15 @@ button:active:not(:disabled):not([data-slot='button']):not(.table-price):not(.ta
   .main-nav {
     display: none;
   }
+  .header-actions {
+    gap: 7px;
+  }
   .order-button {
     min-height: 37px;
     font-size: 11px;
-    padding: 5px 10px 5px 8px;
-    gap: 8px;
+    padding-block: 5px;
+    padding-inline: 10px 8px;
+    gap: 7px;
   }
   .order-count {
     min-width: 20px;
@@ -1773,16 +1881,22 @@ button:active:not(:disabled):not([data-slot='button']):not(.table-price):not(.ta
     padding-top: 16px;
   }
   .hero {
-    height: 215px;
+    height: auto;
+    min-height: 215px;
     border-radius: 14px;
   }
   .hero-copy {
     padding-inline: 22px;
-    max-width: 59%;
+    max-width: 60%;
   }
   .hero h1 {
-    font-size: clamp(33px, 6.2vw, 45px);
-    letter-spacing: -1.6px;
+    font-size: clamp(32px, 6vw, 44px);
+    letter-spacing: -1.4px;
+  }
+  html[dir='ltr'] .hero h1 {
+    font-size: clamp(27px, 5.2vw, 37px);
+    line-height: 1.15;
+    letter-spacing: -0.9px;
   }
   .hero-copy > p {
     font-size: 11.5px;
@@ -1791,10 +1905,18 @@ button:active:not(:disabled):not([data-slot='button']):not(.table-price):not(.ta
     height: 97%;
     left: -2%;
   }
+  html[dir='ltr'] .hero-image {
+    left: auto;
+    right: -2%;
+  }
   .cafe-seal {
     width: 48px;
     left: 42%;
     top: 67%;
+  }
+  html[dir='ltr'] .cafe-seal {
+    left: auto;
+    right: 42%;
   }
   .hero-kicker {
     font-size: 7px;
@@ -1822,8 +1944,13 @@ button:active:not(:disabled):not([data-slot='button']):not(.table-price):not(.ta
     left: 12px;
     letter-spacing: 0.9px;
   }
+  html[dir='ltr'] .hero-plate {
+    left: auto;
+    right: 12px;
+  }
   .menu-toolbar {
-    padding-block: 16px;
+    top: 65px;
+    padding-block: 12px;
     flex-wrap: wrap;
     gap: 10px;
   }
@@ -1895,16 +2022,14 @@ button:active:not(:disabled):not([data-slot='button']):not(.table-price):not(.ta
     gap: 10px;
   }
   .signature-side [data-slot='button'] {
-    width: 42px;
-    height: 42px;
-    padding: 0;
-    border-radius: 50%;
-    font-size: 0;
-    gap: 0;
+    height: 38px;
+    padding-inline: 14px;
+    font-size: 11.5px;
+    white-space: nowrap;
   }
   .signature-side [data-slot='button'] svg {
-    width: 19px;
-    height: 19px;
+    width: 15px;
+    height: 15px;
   }
   .signature-desc {
     font-size: 11.5px;
@@ -1950,30 +2075,105 @@ button:active:not(:disabled):not([data-slot='button']):not(.table-price):not(.ta
     margin-inline-start: auto;
   }
 }
+@media (max-width: 560px) {
+  .signature-row {
+    padding: 12px;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  .signature-main {
+    gap: 10px;
+    align-items: stretch;
+    flex-direction: column;
+  }
+  .signature-photo {
+    width: 100%;
+    aspect-ratio: 16 / 10;
+  }
+  .signature-side {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    border-inline-start: 0;
+    border-top: 1px dashed #ddd0bc;
+    padding-inline: 0;
+    padding-top: 11px;
+    gap: 10px;
+  }
+  .signature-side [data-slot='button'] {
+    height: 40px;
+    padding-inline: 16px;
+    font-size: 12px;
+  }
+  .signature-kicker {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+}
 @media (max-width: 480px) {
+  .brand-icon,
+  .brand-logo-img {
+    width: 32px;
+    height: 32px;
+  }
+  .brand-type b {
+    font-size: 18px;
+    letter-spacing: -0.6px;
+  }
+  .brand-type > span {
+    font-size: 6.2px;
+    letter-spacing: 1px;
+  }
+  .header-actions {
+    gap: 6px;
+  }
+  .locale-switch-btn {
+    padding: 5px 8px;
+    font-size: 10.5px;
+    gap: 4px;
+  }
+  .order-button {
+    min-height: 35px;
+    padding-block: 4px;
+    padding-inline: 9px 7px;
+    gap: 6px;
+    font-size: 10.5px;
+  }
   .hero {
-    height: 184px;
+    height: auto;
+    min-height: 184px;
   }
   .hero-copy {
-    width: 59%;
+    width: 61%;
     max-width: none;
-    padding-inline: 15px 7px;
+    padding-inline: 15px 8px;
+    padding-block: 16px;
   }
   .hero-image {
     height: 100%;
     left: -18%;
-    mask-image: linear-gradient(90deg, #000 0%, #000 41%, transparent 76%);
+    mask-image: linear-gradient(90deg, #000 0%, #000 36%, transparent 72%);
+  }
+  html[dir='ltr'] .hero-image {
+    left: auto;
+    right: -18%;
   }
   .hero h1 {
-    font-size: clamp(25px, 7.3vw, 34px);
-    white-space: nowrap;
-    margin: 3px 0 0;
-    line-height: 1.65;
+    font-size: clamp(23px, 6.4vw, 31px);
+    white-space: normal;
+    margin: 3px 0 2px;
+    line-height: 1.45;
+  }
+  html[dir='ltr'] .hero h1 {
+    font-size: clamp(21px, 5.8vw, 28px);
+    line-height: 1.15;
+    letter-spacing: -0.7px;
+    margin: 5px 0 6px;
   }
   .hero-copy > p {
     font-size: 10.6px;
-    line-height: 1.9;
-    max-width: 186px;
+    line-height: 1.85;
+    max-width: 100%;
   }
   .hero-kicker {
     font-size: 6.8px;
@@ -1988,11 +2188,19 @@ button:active:not(:disabled):not([data-slot='button']):not(.table-price):not(.ta
     left: 8px;
     bottom: 8px;
   }
+  html[dir='ltr'] .hero-plate {
+    left: auto;
+    right: 8px;
+  }
   .cafe-seal {
     width: 35px;
-    left: 44%;
-    top: 81%;
-    opacity: 0.66;
+    left: 40%;
+    top: 80%;
+    opacity: 0.6;
+  }
+  html[dir='ltr'] .cafe-seal {
+    left: auto;
+    right: 40%;
   }
   .filter-tab {
     font-size: 11px;
@@ -2014,25 +2222,6 @@ button:active:not(:disabled):not([data-slot='button']):not(.table-price):not(.ta
   .section-heading {
     gap: 8px;
   }
-  .signature-row {
-    padding: 10px;
-    grid-template-columns: auto minmax(0, 1fr);
-  }
-  .signature-main {
-    gap: 10px;
-    align-items: flex-start;
-    flex-direction: column;
-  }
-  .signature-photo {
-    width: 100%;
-    aspect-ratio: 1.55;
-  }
-  .signature-side {
-    align-items: flex-end;
-    justify-content: flex-start;
-    gap: 8px;
-    padding-inline-start: 10px;
-  }
   .signature-desc {
     display: -webkit-box;
     -webkit-line-clamp: 2;
@@ -2044,10 +2233,6 @@ button:active:not(:disabled):not([data-slot='button']):not(.table-price):not(.ta
   .signature-ingredients {
     font-size: 10px;
     line-height: 1.9;
-  }
-  .signature-kicker {
-    flex-wrap: wrap;
-    gap: 6px;
   }
   .section-heading h2 {
     font-size: 19px;
@@ -2061,14 +2246,8 @@ button:active:not(:disabled):not([data-slot='button']):not(.table-price):not(.ta
   .signature-name {
     font-size: 18px;
   }
-  .signature-photo {
-    aspect-ratio: 1.3;
-  }
-  .signature-side {
-    padding-inline-start: 8px;
-  }
   .signature-price {
-    font-size: 15px;
+    font-size: 15.5px;
   }
   .table-title {
     font-size: 16px;
@@ -2082,6 +2261,18 @@ button:active:not(:disabled):not([data-slot='button']):not(.table-price):not(.ta
   .menu-sheet {
     padding-inline: 12px;
   }
+  .price-table[data-cols='1'] .name-col {
+    width: 48%;
+  }
+  .price-table[data-cols='1'] .price-col {
+    width: 40%;
+  }
+  .price-table[data-cols='1'] .action-col {
+    width: 12%;
+  }
+  .price-table[data-cols='1'] .table-price {
+    font-size: 12.5px;
+  }
   .table-drink > span {
     font-size: 13px;
   }
@@ -2092,11 +2283,11 @@ button:active:not(:disabled):not([data-slot='button']):not(.table-price):not(.ta
     padding-top: 12px;
   }
   .table-price {
-    font-size: 14px;
+    font-size: 13.5px;
   }
   .table-add {
-    width: 22px;
-    height: 22px;
+    width: 24px;
+    height: 24px;
   }
   .table-kicker {
     font-size: 6.8px;
@@ -2122,16 +2313,42 @@ button:active:not(:disabled):not([data-slot='button']):not(.table-price):not(.ta
   .hero-note-rule {
     display: none;
   }
+  .choice-card {
+    padding: 9px 7px;
+    font-size: 11.5px;
+    gap: 5px;
+  }
+  .standalone-receipt-page {
+    padding: 18px 0 32px;
+  }
+  .standalone-receipt-card {
+    padding: 20px 15px;
+    border-radius: 15px;
+  }
+}
+@media (max-width: 360px) {
+  .brand-type b {
+    font-size: 16px;
+  }
+  .brand-type > span {
+    display: none;
+  }
+  .choice-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 @media (max-width: 340px) {
   .page-width {
     width: calc(100% - 24px);
   }
   .hero h1 {
-    font-size: 24px;
+    font-size: 22px;
+  }
+  html[dir='ltr'] .hero h1 {
+    font-size: 20px;
   }
   .hero-copy {
-    padding-inline: 10px 3px;
+    padding-inline: 10px 4px;
   }
   .hero-copy > p {
     font-size: 10px;
@@ -2141,6 +2358,10 @@ button:active:not(:disabled):not([data-slot='button']):not(.table-price):not(.ta
   }
   .hero-image {
     left: -30%;
+  }
+  html[dir='ltr'] .hero-image {
+    left: auto;
+    right: -30%;
   }
   .hero-note {
     font-size: 8px;
@@ -2201,9 +2422,19 @@ button:active:not(:disabled):not([data-slot='button']):not(.table-price):not(.ta
 }
 
 /* Eshobe CMS full integration styles ------------------------------------ */
-[dir='ltr'] .drawer {
+html[dir='ltr'] .drawer {
   direction: ltr;
   inset: 0 0 0 auto;
+  box-shadow: -8px 0 55px #2e1a1038;
+}
+html[dir='ltr'] .drawer-in[open] {
+  animation: slide-in-ltr 0.3s var(--ease) both;
+}
+html[dir='ltr'] .drawer-out[open] {
+  animation: slide-out-ltr 0.23s ease-in both;
+}
+html[dir='ltr'] .dir-arrow {
+  transform: scaleX(-1);
 }
 .brand-logo-img {
   width: 44px;
@@ -2211,7 +2442,6 @@ button:active:not(:disabled):not([data-slot='button']):not(.table-price):not(.ta
   object-fit: contain;
   border-radius: 8px;
 }
-.main-nav > .locale-switch-btn,
 .locale-switch-btn {
   display: inline-flex;
   align-items: center;

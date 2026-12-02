@@ -1,0 +1,225 @@
+name: Theme CI & GHCR Release
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Validate, Test & Container Smoke
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Validate eshobe.theme.json
+        run: npm run validate:manifest
+
+      - name: Install dependencies
+        run: |
+          if [ -f package-lock.json ]; then
+            npm ci
+          else
+            npm install --no-audit --no-fund
+          fi
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Run unit & CMS integration tests
+        run: npm test
+
+      - name: Build production bundle
+        run: npm run build
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build container for smoke test
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: ./Dockerfile
+          platforms: linux/amd64
+          load: true
+          push: false
+          tags: daneh-theme:smoke
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Smoke test container on 127.0.0.1:3000
+        run: |
+          docker run -d --name daneh-smoke -p 127.0.0.1:3000:3000 daneh-theme:smoke
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:3000/api/health; then
+              echo ""
+              break
+            fi
+            sleep 0.5
+          done
+          curl -fsS http://127.0.0.1:3000/api/health | grep -q '"ok":true'
+          curl -fsS -o /dev/null -w '%{http_code}\n' http://127.0.0.1:3000/ | grep -q '^200$'
+          curl -fsS http://127.0.0.1:3000/robots.txt | grep -q 'Disallow: /checkout/'
+
+      - name: Dump container logs on failure
+        if: failure()
+        run: docker logs daneh-smoke || true
+
+      - name: Clean up smoke container
+        if: always()
+        run: docker rm -f daneh-smoke || true
+
+  publish:
+    name: Build, Push GHCR & Register with Eshobe CMS
+    needs: test
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+      attestations: write
+      id-token: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Resolve GHCR image repository
+        id: repo
+        env:
+          GHCR_IMAGE_OVERRIDE: ${{ vars.GHCR_IMAGE }}
+        run: |
+          manifest_image=$(node -e "const m = JSON.parse(require('fs').readFileSync('eshobe.theme.json','utf8')); console.log(m.deployment?.strategy === 'registry_image' && m.deployment?.registryImageRepository ? m.deployment.registryImageRepository : '')")
+          if [ -n "$manifest_image" ]; then
+            image="$manifest_image"
+          elif [ -n "$GHCR_IMAGE_OVERRIDE" ]; then
+            image="$GHCR_IMAGE_OVERRIDE"
+          else
+            image="ghcr.io/$(printf '%s' "$GITHUB_REPOSITORY" | tr '[:upper:]' '[:lower:]')"
+          fi
+          case "$image" in
+            ghcr.io/*) ;;
+            *)
+              echo "::error::Resolved image ($image) must start with ghcr.io/"
+              exit 1
+              ;;
+          esac
+          echo "image=$image" >> "$GITHUB_OUTPUT"
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Extract Docker metadata & OCI labels
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ steps.repo.outputs.image }}
+          tags: |
+            type=raw,value=${{ github.sha }}
+            type=ref,event=branch
+            type=semver,pattern={{version}}
+            type=semver,pattern={{major}}.{{minor}}
+            type=raw,value=latest,enable={{is_default_branch}}
+
+      - name: Build and push GHCR image
+        id: push
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: ./Dockerfile
+          platforms: linux/amd64
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          provenance: true
+          sbom: true
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Verify pushed digest
+        env:
+          IMAGE: ${{ steps.repo.outputs.image }}
+          DIGEST: ${{ steps.push.outputs.digest }}
+        run: |
+          if ! printf '%s' "$DIGEST" | grep -Eq '^sha256:[0-9a-f]{64}$'; then
+            echo "::error::Unexpected image digest: $DIGEST"
+            exit 1
+          fi
+          {
+            echo "### Published GHCR Theme Image"
+            echo ""
+            echo "- **Immutable reference**: \`${IMAGE}@${DIGEST}\`"
+            echo "- **Commit tag**: \`${IMAGE}:${GITHUB_SHA}\`"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Register immutable artifact with Eshobe CMS
+        env:
+          ESHOBE_CMS_URL: ${{ secrets.ESHOBE_CMS_URL }}
+          ESHOBE_THEME_ARTIFACT_SECRET: ${{ secrets.ESHOBE_THEME_ARTIFACT_SECRET }}
+          ESHOBE_THEME_PACKAGE_ID: ${{ secrets.ESHOBE_THEME_PACKAGE_ID }}
+          IMAGE: ${{ steps.repo.outputs.image }}
+          DIGEST: ${{ steps.push.outputs.digest }}
+        run: |
+          if [ -z "$ESHOBE_CMS_URL" ] || [ -z "$ESHOBE_THEME_ARTIFACT_SECRET" ] || [ -z "$ESHOBE_THEME_PACKAGE_ID" ]; then
+            echo "::notice::Skipping CMS artifact registration because ESHOBE_CMS_URL, ESHOBE_THEME_ARTIFACT_SECRET, or ESHOBE_THEME_PACKAGE_ID secret is not set."
+            echo "- **CMS Registration**: Skipped (configure repository secrets \`ESHOBE_CMS_URL\`, \`ESHOBE_THEME_ARTIFACT_SECRET\`, and \`ESHOBE_THEME_PACKAGE_ID\` to enable automatic registration)." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+
+          cms_url="${ESHOBE_CMS_URL%/}"
+          body=$(jq -cn \
+            --arg repository "$GITHUB_REPOSITORY" \
+            --arg ref "$GITHUB_REF_NAME" \
+            --arg commit "$GITHUB_SHA" \
+            --arg image "$IMAGE" \
+            --arg digest "$DIGEST" \
+            --arg runId "$GITHUB_RUN_ID" \
+            --arg runUrl "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" \
+            '{
+              repository: $repository,
+              ref: $ref,
+              commit: $commit,
+              registry: "ghcr",
+              image: $image,
+              tag: $commit,
+              digest: $digest,
+              workflowRunId: $runId,
+              workflowRunUrl: $runUrl,
+              platform: "linux/amd64",
+              provenanceAvailable: true,
+              sbomAvailable: true
+            }')
+
+          sig="sha256=$(printf '%s' "$body" | openssl dgst -sha256 -hmac "$ESHOBE_THEME_ARTIFACT_SECRET" -hex | sed 's/^.*= //')"
+
+          curl --fail-with-body -sS -X POST \
+            -H 'content-type: application/json' \
+            -H "x-eshobe-signature-256: $sig" \
+            --data-binary "$body" \
+            "$cms_url/api/platform/theme-packages/$ESHOBE_THEME_PACKAGE_ID/artifacts"
+
+          echo ""
+          echo "- **CMS Registration**: Registered artifact for package \`$ESHOBE_THEME_PACKAGE_ID\`." >> "$GITHUB_STEP_SUMMARY"

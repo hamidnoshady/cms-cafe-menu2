@@ -18,11 +18,12 @@ export function useHeroIntro(scope: React.RefObject<HTMLElement | null>) {
         // Persian is a connected script: split into words, never characters.
         const split = title ? SplitText.create(title, { type: 'words', mask: 'words' }) : null
         const tl = gsap.timeline({ defaults: { ease: 'power3.out' } })
+        const isLtr = document.documentElement.dir === 'ltr'
         tl.from('.hero-kicker', { y: -14, opacity: 0, duration: 0.7 })
           .from('.hero-copy > p', { y: 18, opacity: 0, duration: 0.8 }, '-=0.35')
           .from('.hero-note', { y: 12, opacity: 0, duration: 0.6 }, '-=0.45')
-          .from('.hero-image', { scale: 1.12, xPercent: -6, opacity: 0.72, duration: 1.6 }, 0)
-          .from('.cafe-seal', { rotate: -60, scale: 0.6, opacity: 0, duration: 1.1 }, 0.15)
+          .from('.hero-image', { scale: 1.12, xPercent: isLtr ? 6 : -6, opacity: 0.72, duration: 1.6 }, 0)
+          .from('.cafe-seal', { rotate: isLtr ? 60 : -60, scale: 0.6, opacity: 0, duration: 1.1 }, 0.15)
           .from('.hero-plate', { opacity: 0, y: 8, duration: 0.5 }, 0.9)
         if (split)
           tl.from(split.words, { yPercent: 118, opacity: 0, stagger: 0.06, duration: 0.95 }, 0.1)

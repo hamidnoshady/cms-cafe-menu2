@@ -359,7 +359,7 @@ export function ProductView({
               </p>
               <Button className="primary-action w-full" size="lg" onClick={onCart}>
                 {isFa ? 'مشاهده سفارش من' : 'View my order'}
-                <ArrowLeft />
+                <ArrowLeft className="dir-arrow" />
               </Button>
             </>
           ) : (
@@ -854,7 +854,7 @@ export function CartView({
             </p>
             <Button variant="outline" size="lg" className="rounded-full" onClick={onClose}>
               {isFa ? 'مشاهده‌ی منو' : 'Browse menu'}
-              <ArrowLeft />
+              <ArrowLeft className="dir-arrow" />
             </Button>
             {lastReceipt && (
               <Button variant="link" onClick={onReceipt} className="text-action">
@@ -895,7 +895,7 @@ export function CartView({
                       ? 'ثبت نهایی سفارش'
                       : 'Place order'}
               </span>
-              <ArrowLeft />
+              <ArrowLeft className="dir-arrow" />
             </Button>
           ) : (
             <Button className="primary-action w-full" size="lg" onClick={onConfirmLocal} disabled={stale}>
@@ -903,7 +903,7 @@ export function CartView({
                 <Check />
                 {isFa ? 'تأیید نهایی سفارش' : 'Confirm order'}
               </span>
-              <ArrowLeft />
+              <ArrowLeft className="dir-arrow" />
             </Button>
           )}
           <p className="checkout-note">
@@ -991,7 +991,7 @@ export function ReceiptView({ receipt, onClose }: { receipt: Receipt; onClose: (
       <div className="drawer-footer">
         <Button className="primary-action w-full" size="lg" onClick={onClose}>
           {isFa ? 'بازگشت به منو' : 'Back to menu'}
-          <ArrowLeft />
+          <ArrowLeft className="dir-arrow" />
         </Button>
       </div>
     </>

@@ -172,7 +172,7 @@ function InfoView({
       <div className="drawer-footer">
         <Button className="primary-action w-full" size="lg" onClick={onClose}>
           {isFa ? 'بازگشت به منو' : 'Back to menu'}
-          <ArrowLeft />
+          <ArrowLeft className="dir-arrow" />
         </Button>
       </div>
     </>
@@ -523,6 +523,8 @@ export default function App({
             <button onClick={() => show('guide')}>
               {isFa ? 'راهنمای سفارش' : 'Order guide'}
             </button>
+          </nav>
+          <div className="header-actions">
             {canSwitchLocale && (
               <button
                 type="button"
@@ -537,26 +539,26 @@ export default function App({
                 <span lang="en">{locale === 'fa' ? 'EN' : 'FA'}</span>
               </button>
             )}
-          </nav>
-          {showBuyButton && (
-            <button
-              className="order-button"
-              data-magnetic
-              onClick={() => show('cart')}
-              aria-label={
-                isFa
-                  ? `سفارش من، ${formatNumber(count, locale)} فنجان`
-                  : `My order, ${formatNumber(count, locale)} items`
-              }
-              aria-haspopup="dialog"
-            >
-              <ShoppingBag size={18} strokeWidth={1.65} />
-              <span>{isFa ? 'سفارش من' : 'My order'}</span>
-              <span className="order-count" key={count}>
-                {formatNumber(count, locale)}
-              </span>
-            </button>
-          )}
+            {showBuyButton && (
+              <button
+                className="order-button"
+                data-magnetic
+                onClick={() => show('cart')}
+                aria-label={
+                  isFa
+                    ? `سفارش من، ${formatNumber(count, locale)} فنجان`
+                    : `My order, ${formatNumber(count, locale)} items`
+                }
+                aria-haspopup="dialog"
+              >
+                <ShoppingBag size={18} strokeWidth={1.65} />
+                <span>{isFa ? 'سفارش من' : 'My order'}</span>
+                <span className="order-count" key={count}>
+                  {formatNumber(count, locale)}
+                </span>
+              </button>
+            )}
+          </div>
         </div>
       </header>
 

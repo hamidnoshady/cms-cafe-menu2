@@ -89,6 +89,25 @@ function sizeColumns(items: Drink[]): DrinkSize[] {
   return columns.length ? columns : (['S', 'M', 'L'] as DrinkSize[])
 }
 
+/** Avoid repeating the same Latin drink name as a subtitle when browsing in English. */
+function shouldShowEnglishSub(
+  name: string,
+  english: string | undefined,
+  showEnglishNames: boolean,
+  isFa: boolean,
+): boolean {
+  if (!showEnglishNames || !english?.trim()) return false
+  if (isFa) return true
+  const fold = (s: string) =>
+    s
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, ' ')
+      .trim()
+  return fold(name) !== fold(english)
+}
+
 function PriceTable({
   category,
   titleOverride,
@@ -116,7 +135,7 @@ function PriceTable({
   const labels = isFa ? sizeName : sizeNameEn
 
   return (
-    <table className="price-table">
+    <table className="price-table" data-cols={columns.length}>
       <caption className="sr-only">
         {headingTitle}
         {compact ? '، قیمت به هزار تومان' : ''}
@@ -191,7 +210,7 @@ function PriceTable({
                       </span>
                     )}
                   </span>
-                  {showEnglishNames && drink.english ? (
+                  {shouldShowEnglishSub(drink.name, drink.english, showEnglishNames, isFa) ? (
                     <small lang="en" dir="ltr">
                       {drink.english}
                     </small>
@@ -438,7 +457,7 @@ function SignatureRow({
             )}
           </span>
           <span className="signature-name">{drink.name}</span>
-          {showEnglishNames && drink.english ? (
+          {shouldShowEnglishSub(drink.name, drink.english, showEnglishNames, isFa) ? (
             <span className="signature-en" lang="en" dir="ltr">
               {drink.english}
             </span>
@@ -633,6 +652,7 @@ export function Menu({
       <div className={'menu-toolbar' + (mobileSearch ? ' mobile-search-open' : '')}>
         <ToggleGroup
           type="single"
+          dir={isFa ? 'rtl' : 'ltr'}
           value={filter}
           onValueChange={pickFilter}
           aria-label={isFa ? 'دسته‌بندی نوشیدنی‌ها' : 'Drink categories'}
