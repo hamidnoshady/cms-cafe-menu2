@@ -4,10 +4,140 @@
   "name": "Daneh Coffee Menu",
   "nameFa": "منوی کافه دانه",
   "siteTypes": ["store"],
-  "locales": ["fa"],
+  "locales": ["fa", "en"],
   "proxiesApi": true,
-  "capabilities": { "commerce": false },
-  "deployment": { "strategy": "coolify_build" },
+  "capabilities": {
+    "commerce": true,
+    "cafeMenu": true,
+    "cart": true,
+    "modifiers": true,
+    "tableQr": true,
+    "signedReceipts": true
+  },
+  "design": {
+    "primary": "#4c3125",
+    "accent": "#a36840",
+    "background": "#f8f6ef",
+    "foreground": "#392a21",
+    "radius": "md",
+    "lineHeight": 1.8
+  },
+  "env": [
+    {
+      "key": "ESHOBE_RECEIPT_SECRET",
+      "source": "tenant",
+      "required": true,
+      "secret": true,
+      "labelFa": "کلید امضای رسید سفارش",
+      "help": "برابر با مقدار PAYLOAD_SECRET در CMS؛ برای اعتبارسنجی و نمایش رسید امضاشدهٔ سفارش‌ها ضروری است."
+    }
+  ],
+  "settings": {
+    "titleSize": {
+      "type": "responsiveFontSize",
+      "group": "design",
+      "category": "typography",
+      "section": "headings",
+      "labelFa": "اندازه عنوان اصلی",
+      "labelEn": "Hero title size",
+      "unit": "px",
+      "default": { "desktop": 48, "tablet": 38, "mobile": 30 },
+      "min": 20,
+      "max": 72,
+      "step": 1,
+      "locales": ["fa", "en"]
+    },
+    "headingSize": {
+      "type": "responsiveFontSize",
+      "group": "design",
+      "category": "typography",
+      "section": "headings",
+      "labelFa": "اندازه تیتر بخش‌ها",
+      "labelEn": "Section heading size",
+      "unit": "px",
+      "default": { "desktop": 26, "tablet": 22, "mobile": 19 },
+      "min": 14,
+      "max": 48,
+      "step": 1,
+      "locales": ["fa", "en"]
+    },
+    "bodySize": {
+      "type": "responsiveFontSize",
+      "group": "design",
+      "category": "typography",
+      "section": "body",
+      "labelFa": "اندازه متن اصلی",
+      "labelEn": "Body text size",
+      "unit": "px",
+      "default": { "desktop": 15, "tablet": 15, "mobile": 14 },
+      "min": 12,
+      "max": 24,
+      "step": 1,
+      "locales": ["fa", "en"]
+    },
+    "applySiteColors": {
+      "type": "boolean",
+      "group": "design",
+      "category": "colors",
+      "section": "palette",
+      "default": false,
+      "labelFa": "اعمال رنگ‌های سایت روی قالب کاغذی",
+      "labelEn": "Apply site theme colors",
+      "help": "در حالت فعال، رنگ اصلی و تاکیدی تنظیم‌شده در طراحی سایت جایگزین رنگ‌های پیش‌فرض دانه می‌شود."
+    },
+    "showEnglishNames": {
+      "type": "boolean",
+      "group": "design",
+      "category": "typography",
+      "section": "menu",
+      "default": true,
+      "labelFa": "نمایش نام انگلیسی نوشیدنی‌ها",
+      "labelEn": "Show English drink subtitles"
+    },
+    "heroSubtitle": {
+      "type": "text",
+      "group": "general",
+      "default": "",
+      "labelFa": "زیرعنوان بخش اصلی",
+      "labelEn": "Hero subtitle",
+      "help": "در صورت خالی بودن، زیرعنوان پیش‌فرض یا متن بلوک منو نمایش داده می‌شود."
+    },
+    "heroNote": {
+      "type": "text",
+      "group": "general",
+      "default": "",
+      "labelFa": "یادداشت کوتاه هیرو",
+      "labelEn": "Hero note"
+    }
+  },
+  "contentSlots": [
+    {
+      "key": "home",
+      "type": "page",
+      "required": false,
+      "labelFa": "صفحهٔ نخست (منو)",
+      "labelEn": "Home (Menu) page",
+      "help": "صفحه‌ای که بلوک productGrid در حالت کافه (cafe) را دارد."
+    },
+    {
+      "key": "about",
+      "type": "page",
+      "required": false,
+      "labelFa": "صفحهٔ دربارهٔ کافه",
+      "labelEn": "About page",
+      "help": "محتوای پنل «درباره‌ی ما» از این صفحه خوانده می‌شود."
+    },
+    {
+      "key": "heroImage",
+      "type": "media",
+      "required": false,
+      "labelFa": "تصویر بنر اصلی",
+      "labelEn": "Hero banner image"
+    }
+  ],
+  "deployment": {
+    "strategy": "coolify_build"
+  },
   "build": {
     "buildPack": "dockerfile",
     "baseDirectory": "/",

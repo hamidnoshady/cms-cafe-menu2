@@ -1,28 +1,11 @@
 /**
- * CMS product → local `Drink` mapping (THEME_API.md §6–§7).
+ * CMS product → local `Drink` mapping (THEME_API.md §6–§7, theme-cafe-menu.md §2).
  *
- * The whole point of this file: the UI (`Menu`, `Order`, `App`) keeps
- * rendering the exact same `Drink` shape it always did, so the design
- * does not change at all when the CMS is connected. Everything CMS-shaped
- * is translated here, once.
- *
- * Conventions an admin uses in Eshobe CMS (documented in README):
- * - Category: a taxonomy term on the product whose slug/name contains
- *   `classic`/`کلاسیک`, `other`/`بدون قهوه`, or `signature`/`ویژه`.
- *   Fallbacks: an attribute keyed `category`, or a slug prefix
- *   (`signature-…`). Default is `classic`.
- * - Sizes: a `variable` product whose variations are S/M/L (label or
- *   attribute value contains S/کوچک, M/متوسط, L/بزرگ). A `simple`
- *   product is a single «تک‌سایز» size.
- * - English name: an attribute keyed `english`/`en`, else the Latin slug
- *   title-cased, else empty.
- * - Cold/hot: an attribute/term containing `cold`/`سرد`/`یخ` means cold.
- * - Volume: the first number found in the variation label/attributes;
- *   omitted when the CMS does not specify it.
- * - `grouped` and `external` products are not directly purchasable
- *   through `/api/checkout` (THEME_API.md §7) and are skipped here.
+ * Translates CMS products, variations, POS categories, availability, and active
+ * modifier groups into the theme's `Drink` model while preserving Daneh's aesthetic.
  */
 import type { Drink, DrinkSize, SizeOption } from '../menu'
+import { normalizeModifierGroups } from './cafe-menu'
 import type { CmsMedia, CmsProduct, CmsTerm, LexicalNode, SiteDescriptor } from './types'
 
 const toAsciiDigits = (value: string) =>
@@ -99,6 +82,8 @@ export function inferEnglish(product: CmsProduct): string {
   const fromAttribute = attributeValue(product, ['english', 'en', 'نام انگلیسی'])
   if (fromAttribute) return fromAttribute
   const slug = product.slug ?? ''
+  // Ignore auto-generated POS slugs like `cafe-item-209392d0...`
+  if (/^cafe-item-[0-9a-f-]+$/i.test(slug)) return ''
   if (/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) {
     return slug
       .split('-')
@@ -107,7 +92,6 @@ export function inferEnglish(product: CmsProduct): string {
   }
   return ''
 }
-
 
 function inferSizeId(
   label: string,
@@ -151,9 +135,12 @@ export function mediaUrl(media: CmsMedia | string | null | undefined, origin: st
   }
 }
 
-
-/** Match the café menu's stock decision; unknown tracked inventory fails closed. */
-export function availability(item: { menuAvailability?: string | null; trackInventory?: boolean | null; inventory?: number | null }): 'available' | 'sold_out' | 'unavailable' {
+/** Match the café menu's stock decision (theme-cafe-menu.md §2.6); unknown tracked inventory fails closed. */
+export function availability(item: {
+  menuAvailability?: string | null
+  trackInventory?: boolean | null
+  inventory?: number | null
+}): 'available' | 'sold_out' | 'unavailable' {
   if (item.menuAvailability === 'sold_out') return 'sold_out'
   if (item.menuAvailability && item.menuAvailability !== 'available') return 'unavailable'
   if (item.trackInventory) {
@@ -164,7 +151,12 @@ export function availability(item: { menuAvailability?: string | null; trackInve
 }
 
 export function hasRequiredModifiers(product: CmsProduct): boolean {
-  return (product.modifierGroups ?? []).some(group => group.active !== false && (group.minSelections ?? 0) > 0)
+  const normalized = normalizeModifierGroups(product.modifierGroups)
+  if (normalized.some((group) => group.minSelections > 0)) return true
+  // Also fail closed if a raw active required group has zero valid options
+  return (product.modifierGroups ?? []).some(
+    (group) => group.active !== false && (group.minSelections ?? 0) > 0,
+  )
 }
 
 export function mapProductToDrink(
@@ -208,14 +200,35 @@ export function mapProductToDrink(
 
   const summary = (product.summary ?? '').trim()
   const description = bodyToText(product.body) || summary
+  const modifierGroups = normalizeModifierGroups(product.modifierGroups)
+  const resolvedTerms = (product.terms ?? []).filter(
+    (term): term is Exclude<CmsTerm, string> => typeof term !== 'string' && !!(term.name || term.title),
+  )
+  const primaryTerm = resolvedTerms.sort((a, b) => (a.menuOrder ?? 0) - (b.menuOrder ?? 0))[0]
+
+  // If a raw required modifier group exists with 0 valid options, mark product unavailable so checkout cannot fail silently
+  const rawRequiredCount = (product.modifierGroups ?? []).filter(
+    (g) => g.active !== false && (g.minSelections ?? 0) > 0,
+  ).length
+  const normalizedRequiredCount = modifierGroups.filter((g) => g.minSelections > 0).length
+  const baseAvailability = availability(product)
+  const finalAvailability =
+    rawRequiredCount > normalizedRequiredCount && baseAvailability === 'available'
+      ? 'unavailable'
+      : baseAvailability
 
   return {
     id: product.id,
     cmsId: product.id,
-    availability: availability(product),
+    availability: finalAvailability,
     requiresModifiers: hasRequiredModifiers(product),
-    hasModifiers: (product.modifierGroups ?? []).some(group => group.active !== false && (group.options ?? []).some(option => option.active !== false)),
-    cmsCategory: (product.terms ?? []).find((term): term is Exclude<CmsTerm, string> => typeof term !== 'string' && !!term.name)?.name ?? undefined,
+    hasModifiers: modifierGroups.length > 0,
+    modifierGroups,
+    cmsCategory: (primaryTerm?.name ?? primaryTerm?.title) ?? undefined,
+    cmsCategoryId: primaryTerm?.id ?? primaryTerm?.menuSourceId ?? primaryTerm?.slug ?? undefined,
+    cmsCategoryOrder: primaryTerm?.menuOrder ?? undefined,
+    menuOrder: product.menuOrder ?? 0,
+    isPosManaged: product.menuSourceSystem === 'biza_miz',
     name: product.title,
     english: inferEnglish(product),
     category: inferCategory(product),
@@ -235,11 +248,14 @@ export function mapProducts(
   const drinks: Drink[] = []
   const categoryOrder = (product: CmsProduct) => {
     const terms = (product.terms ?? []).filter((term): term is Exclude<CmsTerm, string> => typeof term !== 'string')
-    return terms.length ? Math.min(...terms.map(term => term.menuOrder ?? 0)) : Number.MAX_SAFE_INTEGER
+    return terms.length ? Math.min(...terms.map((term) => term.menuOrder ?? 0)) : Number.MAX_SAFE_INTEGER
   }
-  const ordered = [...products].sort((a, b) =>
-    categoryOrder(a) - categoryOrder(b) || (a.menuOrder ?? 0) - (b.menuOrder ?? 0) ||
-    (a.menuSourceId ?? a.id).localeCompare(b.menuSourceId ?? b.id))
+  const ordered = [...products].sort(
+    (a, b) =>
+      categoryOrder(a) - categoryOrder(b) ||
+      (a.menuOrder ?? 0) - (b.menuOrder ?? 0) ||
+      (a.menuSourceId ?? a.id).localeCompare(b.menuSourceId ?? b.id),
+  )
   for (const product of ordered) {
     const drink = mapProductToDrink(product, site)
     if (!drink || seen.has(drink.id)) continue

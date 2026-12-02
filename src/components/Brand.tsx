@@ -13,19 +13,47 @@ export function BeanMark({ className = '' }: { className?: string }) {
     </svg>
   )
 }
-export function Brand() {
+
+export function Brand({
+  displayName,
+  subtitle,
+  logoUrl,
+  logoAlt,
+  isCms = false,
+}: {
+  displayName?: string
+  subtitle?: string
+  logoUrl?: string
+  logoAlt?: string
+  isCms?: boolean
+}) {
+  const title = displayName || 'کافه دانه'
+  const sub = subtitle ?? (isCms ? '' : 'DANEH COFFEE HOUSE')
   return (
     <span className="brand">
-      <BeanMark className="brand-icon" />
+      {logoUrl ? (
+        <img
+          src={logoUrl}
+          alt={logoAlt || title}
+          className="brand-logo-img"
+          width="44"
+          height="44"
+        />
+      ) : !isCms ? (
+        <BeanMark className="brand-icon" />
+      ) : null}
       <span className="brand-type">
-        <b>کافه دانه</b>
-        <span lang="en" dir="ltr">
-          DANEH COFFEE HOUSE
-        </span>
+        <b>{title}</b>
+        {sub ? (
+          <span lang="en" dir="ltr">
+            {sub}
+          </span>
+        ) : null}
       </span>
     </span>
   )
 }
+
 export function Rosette({ className = '' }: { className?: string }) {
   return (
     <svg className={className} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -33,7 +61,8 @@ export function Rosette({ className = '' }: { className?: string }) {
     </svg>
   )
 }
-export function CafeSeal() {
+
+export function CafeSeal({ label = 'DANEH COFFEE HOUSE · SLOW BREW · ' }: { label?: string }) {
   return (
     <svg viewBox="0 0 104 104" className="cafe-seal" aria-hidden="true" fill="none">
       <defs>
@@ -50,7 +79,7 @@ export function CafeSeal() {
         direction="ltr"
       >
         <textPath href="#seal-ring" textLength="238" lengthAdjust="spacing">
-          DANEH COFFEE HOUSE · SLOW BREW ·{' '}
+          {label}
         </textPath>
       </text>
       <g stroke="currentColor" strokeWidth="1.8" transform="rotate(25 52 52)">
@@ -64,6 +93,7 @@ export function CafeSeal() {
     </svg>
   )
 }
+
 export function BrassClip() {
   return (
     <svg viewBox="0 0 124 39" className="brass-clip" aria-hidden="true" fill="none">

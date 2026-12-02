@@ -1,5 +1,7 @@
+import type { NormalizedModifierGroup } from './cms/cafe-menu'
+
 export type Category = 'classic' | 'other' | 'signature'
-export type Filter = 'all' | Category
+export type Filter = 'all' | Category | `cms:${string}`
 /**
  * Known sizes keep their literal ids; CMS variations may carry any stable
  * key, so the type stays open (`string & {}` keeps S/M/L/one autocompleted).
@@ -22,7 +24,18 @@ export type Drink = {
   availability?: 'available' | 'sold_out' | 'unavailable'
   requiresModifiers?: boolean
   hasModifiers?: boolean
+  /** Active, normalized CMS modifier groups (sorted by menuOrder, 999 sentinel capped). */
+  modifierGroups?: NormalizedModifierGroup[]
+  /** POS / CMS category display name (from `cafe_menu_category` term). */
   cmsCategory?: string
+  /** Stable POS / CMS category id for dynamic category filtering. */
+  cmsCategoryId?: string
+  /** POS category menuOrder for deterministic sorting. */
+  cmsCategoryOrder?: number
+  /** Product menuOrder from POS. */
+  menuOrder?: number
+  /** True when product originates from Biza Miz POS (`menuSourceSystem === 'biza_miz'`). */
+  isPosManaged?: boolean
   name: string
   english: string
   category: Category
@@ -45,9 +58,15 @@ export const sizeName: Record<string, string> = {
   L: 'بزرگ',
   one: 'تک‌سایز',
 }
+export const sizeNameEn: Record<string, string> = {
+  S: 'Small',
+  M: 'Medium',
+  L: 'Large',
+  one: 'Regular',
+}
 /** Display name for a size: CMS label first, then the generic name, then the id. */
-export const sizeLabel = (size: SizeOption): string =>
-  size.label ?? sizeName[size.id] ?? String(size.id)
+export const sizeLabel = (size: SizeOption, locale = 'fa'): string =>
+  size.label ?? (locale === 'en' ? sizeNameEn[size.id] : sizeName[size.id]) ?? String(size.id)
 export const drinks: Drink[] = [
   {
     id: 'americano',

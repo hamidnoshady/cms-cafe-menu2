@@ -4,9 +4,25 @@ import { cmsMiddleware } from './cms-proxy.mjs'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 
-export default defineConfig(({ mode }) => ({
-  plugins: [react(), tailwindcss(), { name: 'eshobe-cms-gateway', configureServer(server) { server.middlewares.use(cmsMiddleware({ ...loadEnv(mode, process.cwd(), 'ESHOBE_'), ...process.env })) }, configurePreviewServer(server) { server.middlewares.use(cmsMiddleware({ ...loadEnv(mode, process.cwd(), 'ESHOBE_'), ...process.env })) } }],
-  resolve: { alias: { '@': new URL('./src', import.meta.url).pathname } },
-  server: { host: '0.0.0.0', port: 5173, allowedHosts: ['.e2b.app'] },
-  preview: { host: '0.0.0.0', allowedHosts: ['.e2b.app'] },
-}))
+export default defineConfig(({ mode }) => {
+  const cmsEnv = { ...loadEnv(mode, process.cwd(), 'ESHOBE_'), ...process.env }
+  const port = Number(process.env.PORT || 3000)
+  return {
+    plugins: [
+      react(),
+      tailwindcss(),
+      {
+        name: 'eshobe-cms-gateway',
+        configureServer(server) {
+          server.middlewares.use(cmsMiddleware(cmsEnv))
+        },
+        configurePreviewServer(server) {
+          server.middlewares.use(cmsMiddleware(cmsEnv))
+        },
+      },
+    ],
+    resolve: { alias: { '@': new URL('./src', import.meta.url).pathname } },
+    server: { host: '0.0.0.0', port, allowedHosts: true },
+    preview: { host: '0.0.0.0', port, allowedHosts: true },
+  }
+})

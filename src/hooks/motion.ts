@@ -10,9 +10,11 @@ gsap.registerPlugin(ScrollTrigger, SplitText, useGSAP)
 export function useHeroIntro(scope: React.RefObject<HTMLElement | null>) {
   useGSAP(
     () => {
+      const heroEl = scope.current
+      if (!heroEl) return
       const mm = gsap.matchMedia()
       mm.add('(prefers-reduced-motion: no-preference)', () => {
-        const title = scope.current?.querySelector('h1')
+        const title = heroEl.querySelector('h1')
         // Persian is a connected script: split into words, never characters.
         const split = title ? SplitText.create(title, { type: 'words', mask: 'words' }) : null
         const tl = gsap.timeline({ defaults: { ease: 'power3.out' } })
@@ -29,13 +31,13 @@ export function useHeroIntro(scope: React.RefObject<HTMLElement | null>) {
         gsap.to('.hero-image', {
           yPercent: 9,
           ease: 'none',
-          scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true },
+          scrollTrigger: { trigger: heroEl, start: 'top top', end: 'bottom top', scrub: true },
         })
         gsap.to('.hero-copy', {
           yPercent: -8,
           opacity: 0.65,
           ease: 'none',
-          scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true },
+          scrollTrigger: { trigger: heroEl, start: 'top top', end: 'bottom top', scrub: true },
         })
 
         // Header condenses and the sticky toolbar animates in.

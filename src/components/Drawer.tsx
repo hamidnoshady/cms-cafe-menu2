@@ -8,11 +8,15 @@ export function Drawer({
   open,
   onClose,
   section,
+  brandLabel = 'DANEH COFFEE HOUSE',
+  closeLabel = 'بستن پنل',
   children,
 }: {
   open: boolean
   onClose: () => void
   section: string
+  brandLabel?: string
+  closeLabel?: string
   children: ReactNode
 }) {
   const dialog = useRef<HTMLDialogElement>(null)
@@ -56,16 +60,14 @@ export function Drawer({
         <div className="drawer-bar" ref={titleAnchor} tabIndex={-1}>
           <span className="drawer-imprint">
             <Rosette />
-            <span lang="en" className="eyebrow" dir="ltr">
-              DANEH COFFEE HOUSE
-            </span>
+            <span className="eyebrow">{brandLabel}</span>
           </span>
           <Button
             variant="ghost"
             size="icon"
             className="close-drawer rounded-full"
             onClick={onClose}
-            aria-label="بستن پنل"
+            aria-label={closeLabel}
           >
             <X />
           </Button>
