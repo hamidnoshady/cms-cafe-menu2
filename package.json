@@ -38,6 +38,7 @@
     "vite": "^7.3.1"
   },
   "overrides": {
+    "rollup": "^4.69.3",
     "@babel/core": "7.29.16",
     "@babel/types": "7.29.15",
     "@babel/parser": "7.29.15",
