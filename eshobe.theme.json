@@ -3,8 +3,13 @@
   "key": "daneh-coffee-menu",
   "name": "Daneh Coffee Menu",
   "nameFa": "منوی کافه دانه",
-  "siteTypes": ["store"],
-  "locales": ["fa", "en"],
+  "siteTypes": [
+    "store"
+  ],
+  "locales": [
+    "fa",
+    "en"
+  ],
   "proxiesApi": true,
   "capabilities": {
     "commerce": true,
@@ -41,11 +46,18 @@
       "labelFa": "اندازه عنوان اصلی",
       "labelEn": "Hero title size",
       "unit": "px",
-      "default": { "desktop": 48, "tablet": 38, "mobile": 30 },
+      "default": {
+        "desktop": 48,
+        "tablet": 38,
+        "mobile": 30
+      },
       "min": 20,
       "max": 72,
       "step": 1,
-      "locales": ["fa", "en"]
+      "locales": [
+        "fa",
+        "en"
+      ]
     },
     "headingSize": {
       "type": "responsiveFontSize",
@@ -55,11 +67,18 @@
       "labelFa": "اندازه تیتر بخش‌ها",
       "labelEn": "Section heading size",
       "unit": "px",
-      "default": { "desktop": 26, "tablet": 22, "mobile": 19 },
+      "default": {
+        "desktop": 26,
+        "tablet": 22,
+        "mobile": 19
+      },
       "min": 14,
       "max": 48,
       "step": 1,
-      "locales": ["fa", "en"]
+      "locales": [
+        "fa",
+        "en"
+      ]
     },
     "bodySize": {
       "type": "responsiveFontSize",
@@ -69,11 +88,18 @@
       "labelFa": "اندازه متن اصلی",
       "labelEn": "Body text size",
       "unit": "px",
-      "default": { "desktop": 15, "tablet": 15, "mobile": 14 },
+      "default": {
+        "desktop": 15,
+        "tablet": 15,
+        "mobile": 14
+      },
       "min": 12,
       "max": 24,
       "step": 1,
-      "locales": ["fa", "en"]
+      "locales": [
+        "fa",
+        "en"
+      ]
     },
     "applySiteColors": {
       "type": "boolean",
@@ -148,5 +174,8 @@
     "port": 3000,
     "healthCheckPath": "/api/health",
     "isStatic": false
+  },
+  "showcase": {
+    "dataset": "cafe-menu"
   }
 }

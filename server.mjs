@@ -22,6 +22,15 @@ const SPA_ROUTE_RE = /^\/(?:(?:fa|en)\/?|(?:(?:fa|en)\/)?menu\/?|(?:(?:fa|en)\/)
 const CHECKOUT_ROUTE_RE = /^\/(?:(?:fa|en)\/)?checkout\/[0-9a-f-]{36}\/?$/i
 
 const proxy = cmsMiddleware()
+const showcase = process.env.ESHOBE_SHOWCASE === 'true'
+
+const showcaseHtml = (html) => {
+  if (!showcase) return html
+  const banner = `<div id="eshobe-showcase-banner" role="note" style="position:sticky;top:0;z-index:9999;padding:.65rem 1rem;background:#4c3125;color:#f8f6ef;text-align:center;font:600 14px/1.6 Vazirmatn,system-ui,sans-serif" dir="auto">نسخه نمایشی · سفارش و پرداخت غیرفعال — Demo version · ordering and checkout disabled</div>`
+  return html
+    .replace(/<head([^>]*)>/i, '<head$1><meta name="robots" content="noindex,nofollow"><script>window.__ESHOBE_SHOWCASE__=true</script>')
+    .replace(/<body([^>]*)>/i, `<body$1>${banner}`)
+}
 
 createServer((req, res) => {
   proxy(req, res, async () => {
@@ -34,7 +43,7 @@ createServer((req, res) => {
       const pathname = decodeURIComponent(url.pathname)
 
       if (pathname === '/robots.txt') {
-        const robots = 'User-agent: *\nAllow: /\nDisallow: /checkout/\nDisallow: /api/\n'
+        const robots = showcase ? 'User-agent: *\nDisallow: /\n' : 'User-agent: *\nAllow: /\nDisallow: /checkout/\nDisallow: /api/\n'
         res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'public, max-age=3600' })
         res.end(req.method === 'HEAD' ? undefined : robots)
         return
@@ -49,17 +58,20 @@ createServer((req, res) => {
       }
 
       const file = isSpaRoute ? resolve(root, 'index.html') : candidate
-      const body = await readFile(file)
+      const raw = await readFile(file)
+      const body = extname(file) === '.html' ? showcaseHtml(raw.toString('utf8')) : raw
       const ext = extname(file)
       const isHashedAsset = pathname.startsWith('/assets/') && ext !== '.html'
       const headers = {
         'Content-Type': mime[ext] || 'application/octet-stream',
         'X-Content-Type-Options': 'nosniff',
       }
+      if (isCheckoutRoute || (showcase && ext === '.html')) {
+        headers['X-Robots-Tag'] = 'noindex, nofollow'
+      }
       if (isCheckoutRoute) {
         headers['Cache-Control'] = 'no-store'
         headers['Referrer-Policy'] = 'no-referrer'
-        headers['X-Robots-Tag'] = 'noindex'
       } else if (ext === '.html') {
         headers['Cache-Control'] = 'no-cache'
       } else if (isHashedAsset) {

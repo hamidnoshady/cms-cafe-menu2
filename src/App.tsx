@@ -235,6 +235,7 @@ export default function App({
 
   const locale = initialLocale
   const isFa = locale !== 'en'
+  const showcase = typeof window !== 'undefined' && (window as unknown as { __ESHOBE_SHOWCASE__?: boolean }).__ESHOBE_SHOWCASE__ === true
 
   // Table QR token: read verbatim from ?tableToken= or ?t=, kept in memory only, never rendered!
   const [tableToken] = useState<string | null>(() =>
@@ -359,7 +360,7 @@ export default function App({
   const count = cart.reduce((sum, line) => sum + line.quantity, 0)
   const settings = site?.themeRuntime?.settings
   const showEnglishNames = settings?.showEnglishNames !== false
-  const showBuyButton = homeBlock?.showBuyButton !== false
+  const showBuyButton = !showcase && homeBlock?.showBuyButton !== false
 
   const displayName = useMemo(() => {
     if (!isCms || !site) return isFa ? 'کافه دانه' : 'Daneh Coffee House'

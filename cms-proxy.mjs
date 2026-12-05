@@ -617,7 +617,12 @@ export function cmsMiddleware(config = process.env) {
         const target = new URL(incoming.pathname + incoming.search, base)
         if (!['http:', 'https:'].includes(target.protocol)) throw new Error('Invalid CMS URL')
         const headers = { Accept: '*/*' }
-        if (config.ESHOBE_API_KEY) headers.Authorization = `Bearer ${config.ESHOBE_API_KEY}`
+        if (config.ESHOBE_SHOWCASE === 'true' && ['POST', 'PATCH', 'PUT', 'DELETE'].includes(req.method)) {
+        res.writeHead(403, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' })
+        res.end(JSON.stringify({ ok: false, message: 'This is a showcase; ordering and forms are disabled.' }))
+        return true
+      }
+      if (config.ESHOBE_API_KEY) headers.Authorization = `Bearer ${config.ESHOBE_API_KEY}`
         const upstream = await fetch(target, { headers, signal: AbortSignal.timeout(8000), redirect: 'error' })
         res.writeHead(upstream.status, {
           'content-type': upstream.headers.get('content-type') || 'application/octet-stream',
