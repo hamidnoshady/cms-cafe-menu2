@@ -73,6 +73,19 @@ if (!manifest || typeof manifest !== 'object' || Array.isArray(manifest)) {
   process.exit(1)
 }
 
+const SHOWCASE_DATASETS = { 'cafe-menu': 'store', architecture: 'portfolio', retail: 'store', portfolio: 'portfolio', business: 'business' }
+if (!manifest.showcase || typeof manifest.showcase !== 'object') {
+  fail('showcase.dataset is required for the automatic demo')
+} else {
+  const key = manifest.showcase.dataset
+  if (typeof key !== 'string' || !/^[a-z][a-z0-9-]{0,60}$/.test(key)) fail('showcase.dataset is invalid')
+  const expectedType = SHOWCASE_DATASETS[key]
+  if (!expectedType) fail(`showcase.dataset ${key} is not a known dataset`)
+  if (!Array.isArray(manifest.siteTypes) || !manifest.siteTypes.includes(expectedType)) {
+    fail(`showcase.dataset ${key} requires siteTypes to include ${expectedType}`)
+  }
+}
+
 if (!Number.isInteger(manifest.contractVersion) || manifest.contractVersion < 1) {
   fail('contractVersion must be an integer >= 1')
 }
